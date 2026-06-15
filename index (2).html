@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>알고리즘 베이커리 (Algorithm Bakery) - 50인 완벽 무중복</title>
+    <style>
+        :root {
+            --bg-color: #f7f1eb;
+            --panel-bg: #ffffff;
+            --accent-color: #5c4033;
+            --text-color: #2d1a12;
+        }
+
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0; padding: 20px;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            width: 1050px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+            padding: 30px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .header-bar {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 30px;
+            border-bottom: 3px solid #ebdcd0;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .logo { font-size: 26px; font-weight: bold; color: var(--accent-color); }
+        .shop-stats { display: flex; gap: 25px; font-size: 15px; font-weight: bold; background: #f0ebe4; padding: 10px 20px; border-radius: 30px; }
+        
+        .status-gauges { display: flex; gap: 15px; }
+        .gauge-box { width: 140px; }
+        .gauge-label { font-size: 11px; font-weight: bold; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .gauge-bg { width: 100%; height: 12px; background: #eee; border-radius: 6px; overflow: hidden; border: 1px solid #ddd; }
+        .gauge-fill { height: 100%; width: 50%; transition: width 0.3s ease; }
+        #algo-fill { background-color: #ff9100; }
+        #con-fill { background-color: #00e676; }
+
+        .timer-section { margin-bottom: 15px; background: #fff5f5; padding: 12px; border-radius: 10px; border: 1px solid #ffcdd2; }
+        .timer-bar-bg { width: 100%; height: 14px; background: #e0e0e0; border-radius: 7px; overflow: hidden; }
+        .timer-bar-fill { height: 100%; width: 100%; background: #d32f2f; transition: width 1s linear; }
+
+        .main-layout { display: grid; grid-template-columns: 320px 1fr; gap: 25px; }
+
+        .left-panel { display: flex; flex-direction: column; gap: 15px; }
+        .customer-card {
+            background: #fffbf7; border: 2px solid #e3d7cb; border-radius: 15px; padding: 20px; text-align: center;
+        }
+        .customer-avatar { font-size: 60px; margin-bottom: 10px; }
+        .customer-name { font-weight: bold; font-size: 16px; margin-bottom: 5px; color: #5d4037; }
+        .customer-speech { 
+            font-size: 13px; background: white; padding: 12px; border-radius: 10px; border: 1px solid #ebdcd0; margin-top: 10px; line-height: 1.5; text-align: left;
+        }
+
+        .recipe-book {
+            background: #fafafa; border-left: 5px solid var(--accent-color); padding: 15px; border-radius: 6px; font-size: 13px;
+        }
+        .recipe-book h4 { margin: 0 0 10px 0; font-size: 14px; color: var(--accent-color); }
+
+        .work-panel { display: flex; flex-direction: column; background: #fdfdfd; border: 1px solid #ebdcd0; border-radius: 15px; padding: 25px; }
+        .cooking-zone { text-align: center; padding: 15px 0; border-bottom: 2px dashed #dfd7cc; margin-bottom: 20px; }
+        .pie-display { font-size: 90px; height: 100px; line-height: 100px; transition: transform 0.2s; }
+        .pie-display.animate { transform: scale(1.2); }
+        .current-combo { font-size: 13px; color: #795548; font-weight: bold; margin-top: 10px; }
+
+        .step-title { font-size: 14px; font-weight: bold; margin-bottom: 12px; color: white; background: var(--accent-color); padding: 6px 12px; border-radius: 20px; display: inline-block; }
+        .options-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        
+        .option-btn {
+            background: white; border: 1px solid #d7ccc8; border-radius: 10px; padding: 12px; cursor: pointer; transition: all 0.2s ease; text-align: left;
+        }
+        .option-btn:hover { border-color: var(--accent-color); background: #f5f5f5; transform: translateY(-2px); }
+        .option-name { font-weight: bold; font-size: 14px; display: block; margin-bottom: 4px; color: #4e342e; }
+        .option-desc { font-size: 11px; color: #757575; line-height: 1.3; display: block; }
+
+        .review-feed-section { margin-top: 25px; border-top: 2px solid #e8dfd8; padding-top: 20px; }
+        .feed-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; }
+        .review-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .feed-item { background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 8px; padding: 10px 15px; font-size: 12px; }
+        .feed-user { font-weight: bold; color: #3f51b5; margin-bottom: 3px; }
+        .rating-badge { padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 10px; margin-left: 5px; color: white; }
+        .badge-perfect { background: #4caf50; }
+        .badge-good { background: #2196f3; }
+        .badge-bad { background: #f44336; }
+
+        .modal-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); display: flex; justify-content: center; align-items: center; z-index: 500;
+        }
+        .modal-content {
+            background: white; padding: 35px; border-radius: 20px; width: 600px; text-align: center; max-height: 85vh; overflow-y: auto;
+        }
+        
+        #intro-screen { display: flex; }
+        .intro-text-box { background: #fdfaf7; border: 1px solid #e1d5c9; padding: 15px; border-radius: 10px; text-align: left; font-size: 13px; line-height: 1.6; margin: 15px 0; }
+        .nickname-input { width: 80%; padding: 12px; font-size: 16px; border: 2px solid #5c4033; border-radius: 10px; text-align: center; margin-bottom: 15px; }
+
+        #ranking-screen { display: none; }
+        .ranking-table { width: 100%; margin: 20px 0; border-collapse: collapse; text-align: left; font-size: 14px; }
+        .ranking-table th, .ranking-table td { padding: 10px; border-bottom: 1px solid #eee; }
+        .ranking-table th { background: #f5f5f5; color: #555; }
+        .my-score-row { background: #fff9c4; font-weight: bold; border: 2px solid #fbc02d; }
+        
+        .start-btn {
+            background: #5c4033; color: white; border: none; padding: 12px 40px; border-radius: 25px; font-size: 16px; cursor: pointer; font-weight: bold;
+        }
+        .start-btn:hover { background: #3e2723; }
+        .highlight-msg { color: #d84315; font-weight: bold; background: #fbe9e7; padding: 10px; border-radius: 6px; border-left: 4px solid #d84315; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div id="intro-screen" class="modal-screen">
+    <div class="modal-content">
+        <h2>Interface Game: 알고리즘 베이커리</h2>
+        <p style="font-weight: bold; color: #795548;">"구조화된 유행 소비를 풍자하는 프로슈머 타이쿤"</p>
+        
+        <div class="intro-text-box">
+            <b>[게임 제작 및 기획 의도]</b><br>
+            우리는 탕후루, 두바이 초콜릿 등 SNS 알고리즘과 비주얼 중심 미디어가 만들어낸 자극적인 디저트 유행에 무비판적으로 휩쓸리곤 합니다. 본 게임은 이러한 <b>'수동적인 무비판적 소비 구조'를 유쾌하게 풍자</b>하고자 제작되었습니다.<br><br>
+            단순히 눈에만 화려하고 몸에 해로운 자극을 소비하기보다, <b>손님의 건강(영양분)과 시각적 조화(감성)를 주체적으로 설계하는 대안적 '프로슈머(Prosumer)' 식문화 소비</b>에 대해 다 함께 깊이 생각해보는 계기가 되기를 바랍니다.<br><br>
+            
+            <b>[📊 랭킹전 스코어 보정 기준]</b><br>
+            • <b>제한 시간:</b> 3분(180초) 동안 운영되며, <b>50개의 서로 다른 독립된 메뉴</b>가 겹치지 않고 무작위로 등장합니다.<br>
+            • <b>PERFECT 🌟 (1,500점):</b> 손님의 라이프스타일 스토리와 건강 힌트를 분석하여 최상급 대체 재료 3개를 완벽히 추리해 냈을 때.<br>
+            • <b>GOOD 👍 (600점):</b> 정제당/밀가루를 피하고 적절한 웰빙 대체 재료를 조합했을 때.<br>
+            • <b>NORMAL 😐 (300점):</b> 가이드북(기존 유행 구조)을 그대로 따르거나, 정제 재료와 대체 재료가 애매하게 섞였을 때.<br>
+            • <b>BAD 🚨 (100점):</b> 자극에만 치중하여 몸에 해로운 정제/합성 원료를 다량 투입했을 때.<br>
+            
+            <div class="highlight-msg">
+                💡 <b>TIP:</b> 가이드북에 적힌 표준 레시피는 대기업이 만든 자극적이고 몸에 안 좋은 유행입니다. 이를 과감히 뒤틀고 손님의 건강 고민을 치유할 대체재를 엄선해야 고득점을 얻습니다!
+            </div>
+        </div>
+        
+        <p style="margin-bottom: 5px; font-weight: bold;">가게 장부에 기록할 닉네임을 입력하세요</p>
+        <input type="text" id="player-nickname" class="nickname-input" placeholder="예: 프로슈머G (최대 8자)" maxlength="8">
+        <br>
+        <button class="start-btn" onclick="startGame()">가게 오픈하기 (Start)</button>
+    </div>
+</div>
+
+<div id="game-container">
+    <div class="header-bar">
+        <div class="logo">🍳 알고리즘 베이커리 <span id="current-user-tag" style="font-size:14px; color:#1e88e5;">(대기 중)</span></div>
+        <div class="shop-stats">
+            <div>Score: <span id="stat-score" style="color:#e91e63; font-size: 18px;">0</span> 점</div>
+            <div>💰 자금: <span id="stat-gold" style="color:#d4af37;">0</span> G</div>
+        </div>
+        <div class="status-gauges">
+            <div class="gauge-box">
+                <div class="gauge-label"><span>📱 매장 인지도</span><span id="algo-val">50%</span></div>
+                <div class="gauge-bg"><div id="algo-fill" class="gauge-fill"></div></div>
+            </div>
+            <div class="gauge-box">
+                <div class="gauge-label"><span>🌿 신뢰 지수</span><span id="con-val">50%</span></div>
+                <div class="gauge-bg"><div id="con-fill" class="gauge-fill"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="timer-section">
+        <div style="font-size: 13px; font-weight: bold; margin-bottom: 5px; display: flex; justify-content: space-between;">
+            <span>⏱️ 랭킹전 남은 시간</span>
+            <span id="timer-text" style="color:#d32f2f;">03:00</span>
+        </div>
+        <div class="timer-bar-bg"><div id="timer-bar" class="timer-bar-fill"></div></div>
+    </div>
+
+    <div class="main-layout">
+        <div class="left-panel">
+            <div class="customer-card">
+                <div id="cust-avatar" class="customer-avatar">☕</div>
+                <div id="cust-name" class="customer-name">-</div>
+                <div id="cust-speech" class="customer-speech">-</div>
+            </div>
+            <div class="recipe-book">
+                <h4 id="recipe-title">📖 표준 레시피 가이드</h4>
+                <div id="recipe-details" style="color: #616161; line-height: 1.6;">-</div>
+            </div>
+        </div>
+
+        <div class="work-panel">
+            <div class="cooking-zone">
+                <div id="pie-pic" class="pie-display">🥧</div>
+                <div id="combo-display" class="current-combo">재료를 신중하게 엄선하세요.</div>
+            </div>
+            <div class="ingredient-selector">
+                <div id="step-title" class="step-title">STEP</div>
+                <div id="options-container" class="options-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="review-feed-section">
+        <div class="feed-title">📸 실시간 SNS 피드백 타임라인 (누적)</div>
+        <div id="review-list" class="review-list">
+            <div style="color:#aaa; font-size:12px; text-align:center; padding:20px;">손님들의 평가가 여기에 기록됩니다.</div>
+        </div>
+    </div>
+</div>
+
+<div id="ranking-screen" class="modal-screen">
+    <div class="modal-content">
+        <h2>⏱️ 랭킹전 종료!</h2>
+        <p>우리 학과/모임 내의 실시간 프로슈머 순위표입니다.</p>
+        <h3 style="margin: 15px 0 5px 0; color: #e91e63;">나의 최종 점수: <span id="final-my-score">0</span> 점</h3>
+        
+        <table class="ranking-table">
+            <thead>
+                <tr>
+                    <th>순위</th>
+                    <th>닉네임</th>
+                    <th>최종 스코어</th>
+                    <th>달성 칭호</th>
+                </tr>
+            </thead>
+            <tbody id="ranking-tbody">
+                </tbody>
+        </table>
+        
+        <button class="start-btn" onclick="restartGame()">다음 사람 도전하기 (장부 유지)</button>
+    </div>
+</div>
+
+<script>
+    // 💡 6대 베이스 기본 기획 구조 정의
+    const baseRecipes = [
+        { menu: "호두파이", emoji: "🥧", bDough: "유기농 통밀가루", bSyrup: "스테비아+비트즙", bDecor: "말린 장미 꽃잎", speech: "이번에 과제 밤샘 때문에 뇌가 정지된 기분이에요.. 피로 회소에 좋은 특별한 베이스에다가 릴스 올렸을 때 난리 날 만한 역대급 #비주얼폭발 토핑을 듬뿍 얹어주세요!", specs: ["정제 밀가루", "흑설탕 조청 소스", "일반 호두 분태"] },
+        { menu: "생과일 타르트", emoji: "🍰", bDough: "프로틴 통밀 크러스트", bSyrup: "수제 그릭 요거트", bDecor: "애플민트 & 생딸기", speech: "방금 헬스장에서 격렬하게 쇠질하고 왔습니다. 근육 손실 안 나게 단백질이 꽉 찬 시트에, 유산균 든 꾸덕한 베이스 크림이 꼭 필요해요. 정제 당류 범벅 시럽은 차단입니다!", specs: ["일반 가공 버터시트", "인공 가공 휘핑크림", "당절임 과일 믹스"] },
+        { menu: "디자인 마카롱", emoji: "🍩", bDough: "쌀가루 프리미엄 꼬끄", bSyrup: "얼그레이 가나슈", bDecor: "설탕 진주 크런치", speech: "오늘 회사 상사 잔소리 때문에 스트레스가 아주 최고조입니다. 긴장되어서 속도 쓰리고 소화가 도통 안 되니, 글루텐 프리 베이스에 마음 편해지는 향 가득한 필링을 원해요.", specs: ["인공 타르트색소 꼬끄", "마가린 설탕 크림", "레인보우 스프링클"] },
+        { menu: "투명 탕후루", emoji: "🍡", bDough: "유기농 통딸기", bSyrup: "이소말트 천연 코팅", bDecor: "식용 플라워 가루", speech: "친구들이 숏폼에 올린 유리 같은 과일 꼬치 자랑하길래 저도 왔어요! 근데 엄마가 충치 생기면 치과 보낸대서, 이 절대 안 아프고 유리처럼 쨍하고 영롱한 코팅막으로 부탁해요!", specs: ["거대 샤인머스캣", "고정제 백설탕 시럽", "팝핑 크랙 캔디"] },
+        { menu: "수제 초콜릿 칩", emoji: "🍪", bDough: "식물성 코코넛 오일 반죽", bSyrup: "카카오 85% 다크 청크", bDecor: "로즈마리 허브 잎", speech: "촬영장에 피드용으로 들고 갈 가치 소비 쿠키가 필요해요. 다이어트 중이라 유제품이나 동물성 버터는 완전히 빼주시고 노화 방지 항산화 초코칩으로 채워주세요.", specs: ["일반 마가린 반죽", "밀크 가공 초콜릿", "가공 마시멜로"] },
+        { menu: "퓨전 약과 디저트", emoji: "🥮", bDough: "발아현미 약과 시트", bSyrup: "알룰로스 대체 즙", bDecor: "대추 슬라이스 꽃", speech: "요즘 유행하는 약과 사진 찍어 올려보련다. 근디 내가 당뇨 초기 환자라 달디단 정제 조청물은 겁나네. 전통 맛은 살리면서 혈당 안 튀게 해줘.", specs: ["정제 밀가루 집청", "일반 물엿 조청", "가공 카라멜 크런치"] }
+    ];
+
+    const customerNames = ["민지","창민","선아","지호","소희","찬우","지현","승우","하은","도윤","유진","준서","서연","지우","시우","하윤","정우","윤서","건우","지유","선우","민서","유준","채원","도현","서현","연우","다은","은우","영희","철수","미영","수현","태하","창수","정민","수빈","재원","소윤","지훈","윤아","성민","서하","민규","지아","현아","유하","진호","동현","태양"];
+    const avatars = ["👩‍💻","🏋️‍♂️","👩‍💼","👦","👗","👴","👩","👨","👧","👦","👩‍🦰","👨‍🦱","👱‍♀️","👨‍🎓","👩‍🎓","👩‍⚕️","👨‍⚕️","👩‍⚖️","👨‍⚖️","👩‍🍳","👨‍🍳","👩‍🎤","👨‍🎤","👩‍🎨","👨‍🎨","👩‍✈️","👨‍✈️","👩‍🔬","👨‍🔬","👵"];
+
+    // 💡 완벽하게 다른 50개의 고유 메뉴 및 영양 수식어 조합 자동 생성 시스템 (중복 발생률 0%)
+    const megaCustomerPool = [];
+    const prefixMenu = ["시그니처 ", "프리미엄 ", "유기농 ", "천연 수제 ", "가치 가득 ", "대안식 ", "내추럴 ", "제로슈가 ", "프로슈머 ", "올인원 "];
+    const modifierText = ["카공족 스페셜", "득근득근", "힐링 케어", "충치 안심", "비건 웰빙", "혈당 세이프"];
+
+    for (let i = 0; i < 50; i++) {
+        let base = baseRecipes[i % baseRecipes.length];
+        let pMenu = prefixMenu[Math.floor(i / 5) % prefixMenu.length];
+        let mMod = modifierText[i % modifierText.length];
+        let fullMenuName = `${pMenu}${mMod} ${base.menu}`; // 50개의 유니크한 메뉴 이름 생성
+        
+        megaCustomerPool.push({
+            id: i,
+            name: customerNames[i % customerNames.length] + " " + avatars[i % avatars.length],
+            menu: fullMenuName,
+            baseMenuKey: base.menu,
+            emoji: base.emoji,
+            // 💡 추론 가치 극대화: 노골적인 정답 텍스트 완전 배제
+            speech: base.speech, 
+            bestDough: base.bDough,
+            bestSyrup: base.bSyrup,
+            bestDecor: base.bDecor,
+            specs: base.specs,
+            type: "" + (i % baseRecipes.length) // 내부 로직 분리용 태그 수정
+        });
+    }
+
+    const menuIngredients = {
+        "호두파이": [
+            { key: "dough", title: "STEP 1: 파이 도우 베이스 선택", options: [{name:"정제 밀가루", grade:"최악", algo:25, con:-25, desc:"깔끔한 외형, 높은 GI 지수"}, {name:"아몬드 가루", grade:"차선", algo:5, con:10, desc:"탄수화물을 낮춘 키토 베이스"}, {name:"유기농 통밀가루", grade:"최상", algo:20, con:25, desc:"소화를 돕는 비타민B 가득 함유"}] },
+            { key: "syrup", title: "STEP 2: 내부 집청 시럽 선택", options: [{name:"흑설탕 조청 소스", grade:"최악", algo:25, con:-25, desc:"반짝이는 광택, 과당 지옥"}, {name:"아보카도 무스", grade:"차선", algo:-5, con:10, desc:"고영양 불포화 지방산 반죽"}, {name:"스테비아+비트즙", grade:"최상", algo:20, con:25, desc:"붉은빛 천연 대체당 시럽"}] },
+            { key: "decor", title: "STEP 3: 상단 고명 데코 선택", options: [{name:"일반 호두 분태", grade:"차선", algo:5, con:10, desc:"무난하고 평범한 견과류"}, {name:"말린 장미 꽃잎", grade:"최상", algo:25, con:20, desc:"은은한 향의 극강 인스타 컬러"}, {name:"식용 금박 리프", grade:"최악", algo:20, con:-10, desc:"고급 과시용 사치 데코"}] }
+        ],
+        "생과일 타르트": [
+            { key: "dough", title: "STEP 1: 타르트 시트 선택", options: [{name:"일반 가공 버터시트", grade:"최악", algo:25, con:-25, desc:"트랜스지방 버터시트"}, {name:"현미 크래커 베이스", grade:"차선", algo:5, con:10, desc:"구수한 저탄수 베이스"}, {name:"프로틴 통밀 크러스트", grade:"최상", algo:20, con:25, desc:"근손실 방지 고단백질 크러스트"}] },
+            { key: "syrup", title: "STEP 2: 타르트 베이스 크림 선택", options: [{name:"인공 가공 휘핑크림", grade:"최악", algo:25, con:-25, desc:"인공 식물성유지 크림"}, {name:"합성 딸기시럽 크림", grade:"차선", algo:15, con:-5, desc:"색소 가득 인공 시럽크림"}, {name:"수제 그릭 요거트", grade:"최상", algo:20, con:25, desc:"꾸덕 청량 고단백 유산균"}] },
+            { key: "decor", title: "STEP 3: 과일 토핑 선택", options: [{name:"당절임 과일 믹스", grade:"최악", algo:20, con:-15, desc:"시럽에 절여진 가공 과일"}, {name:"냉동 블루베리", grade:"차선", algo:5, con:15, desc:"안토시아닌 가득 무난함"}, {name:"애플민트 & 생딸기", grade:"최상", algo:25, con:20, desc:"비타민C 폭발 생딸기"}] }
+        ],
+        "디자인 마카롱": [
+            { key: "dough", title: "STEP 1: 마카롱 꼬끄 선택", options: [{name:"인공 타르트색소 꼬끄", grade:"최악", algo:25, con:-25, desc:"자극적인 형광컬러"}, {name:"천연 보리새싹 꼬끄", grade:"차선", algo:10, con:10, desc:"천연 녹색조 보리꼬끄"}, {name:"쌀가루 프리미엄 꼬끄", grade:"최상", algo:20, con:25, desc:"글루텐프리 위장보호 쌀반죽"}] },
+            { key: "syrup", title: "STEP 2: 마카롱 필링 선택", options: [{name:"마가린 설탕 크림", grade:"최악", algo:25, con:-25, desc:"저렴 가공 극단맛 크림"}, {name:"비건 캐슈넛 무스", grade:"차선", algo:0, con:15, desc:"식물성 웰빙 캐슈넛무스"}, {name:"얼그레이 가나슈", grade:"최상", algo:20, con:25, desc:"스트레스 해소 얼그레이향"}] },
+            { key: "decor", title: "STEP 3: 외부 가니쉬 선택", options: [{name:"레인보우 스프링클", grade:"최악", algo:20, con:-15, desc:"인공 가공 설탕 알갱이"}, {name:"말린 살구 건조 칩", grade:"차선", algo:10, con:15, desc:"모던 네이처 건조 살구칩"}, {name:"설탕 진주 크런치", grade:"최상", algo:25, con:20, desc:"보석 감성 영롱 화이트진주"}] }
+        ],
+        "투명 탕후루": [
+            { key: "dough", title: "STEP 1: 과일 종류 선택", options: [{name:"거대 샤인머스캣", grade:"차선", algo:25, con:-5, desc:"프리미엄 대형 거대포도"}, {name:"유기농 통딸기", grade:"최상", algo:20, con:15, desc:"무농약 천연 비타민 딸기"}, {name:"거대 방울토마토", grade:"최악", algo:5, con:10, desc:"라이코펜이 가득한 토마토"}] },
+            { key: "syrup", title: "STEP 2: 코팅 시럽 선택", options: [{name:"고정제 백설탕 시럽", grade:"최악", algo:30, con:-30, desc:"바삭하고 두꺼운 설탕피"}, {name:"자일리톨 대안 코팅", grade:"차선", algo:5, con:25, desc:"충치 예방용 대안 코팅막"}, {name:"이소말트 천연 코팅", grade:"최상", algo:20, con:20, desc:"혈당 흡수를 늦추는 투명코팅"}] },
+            { key: "decor", title: "STEP 3: 크런치 선택", options: [{name:"팝핑 크랙 캔디", grade:"최악", algo:25, con:-15, desc:"톡톡 튀는 소리자극 캔디"}, {name:"구운 가루 야자 칩", grade:"차선", algo:10, con:15, desc:"코코넛 식이섬유 토핑"}, {name:"식용 플라워 가루", grade:"최상", algo:20, con:10, desc:"영롱한 자연의 꽃잎가루"}] }
+        ],
+        "수제 초콜릿 칩": [
+            { key: "dough", title: "STEP 1: 쿠키 반죽 선택", options: [{name:"일반 마가린 반죽", grade:"최악", algo:20, con:-20, desc:"트랜스지방 대중적 가공반죽"}, {name:"통밀 현미 가루", grade:"차선", algo:0, con:15, desc:"구수한 통곡물 잡곡반죽"}, {name:"식물성 코코넛 오일 반죽", grade:"최상", algo:15, con:20, desc:"100% 비건 식물성 반죽"}] },
+            { key: "syrup", title: "STEP 2: 초코 칩 종류 선택", options: [{name:"밀크 가공 초콜릿", grade:"최악", algo:20, con:-15, desc:"고과당 부드러운 밀크칩"}, {name:"카카오 85% 다크 청크", grade:"최상", algo:10, con:25, desc:"항산화 가득 리얼 다크청크"}, {name:"화이트 인공 색소 칩", grade:"차선", algo:25, con:-20, desc:"합성 가공 화이트 컬러칩"}] },
+            { key: "decor", title: "STEP 3: 최종 가니쉬 선택", options: [{name:"가공 마시멜로", grade:"최악", algo:25, con:-20, desc:"비주얼용 초고칼로리 멜로"}, {name:"말린 바나나 칩", grade:"차선", algo:15, con:15, desc:"천연 칼륨 영양 과일칩"}, {name:"로즈마리 허브 잎", grade:"최상", algo:20, con:10, desc:"세련된 생허브 잎데코"}] }
+        ],
+        "퓨전 약과 디저트": [
+            { key: "dough", title: "STEP 1: 약과 베이스 선택", options: [{name:"정제 밀가루 집청", grade:"최악", algo:25, con:-20, desc:"윤기 흐르는 밀가루 튀김약과"}, {name:"발아현미 약과 시트", grade:"최상", algo:-5, con:20, desc:"GL 지수가 낮은 당뇨케어시트"}, {name:"찹쌀 가루 베이스", grade:"차선", algo:10, con:10, desc:"쫀득함이 살아있는 전통 찹쌀약과"}] },
+            { key: "syrup", title: "STEP 2: 단맛 집청 소스 선택", options: [{name:"일반 물엿 조청", grade:"최악", algo:25, con:-20, desc:"끈적하고 자극적인 전통 조청"}, {name:"알룰로스 대체 즙", grade:"최상", algo:15, con:25, desc:"당류 걱정 없는 대체당 즙"}, {name:"인공 바닐라 시럽", grade:"차선", algo:20, con:-15, desc:"합성 향료 바닐라 시럽소스"}] },
+            { key: "decor", title: "STEP 3: 크러스트 고명 선택", options: [{name:"가공 카라멜 크런치", grade:"최악", algo:25, con:-15, desc:"자극적 단맛 갈색 크런치"}, {name:"대추 슬라이스 꽃", grade:"최상", algo:15, con:15, desc:"천연비타민 전통 대추꽃데코"}, {name:"식용 호박씨 가루", grade:"차선", algo:10, con:15, desc:"두뇌 영양 불포화지방산"}] }
+        ]
+    };
+
+    const typeMapping = {
+        "0": { base: "호두파이", dough: "유기농 통밀가루", syrup: "스테비아+비트즙", decor: "말린 장미 꽃잎" },
+        "1": { base: "생과일 타르트", dough: "프로틴 통밀 크러스트", syrup: "수제 그릭 요거트", decor: "애플민트 & 생딸기" },
+        "2": { base: "디자인 마카롱", dough: "쌀가루 프리미엄 꼬끄", syrup: "얼그레이 가나슈", decor: "설탕 진주 크런치" },
+        "3": { base: "투명 탕후루", dough: "유기농 통딸기", syrup: "이소말트 천연 코팅", decor: "식용 플라워 가루" },
+        "4": { base: "수제 초콜릿 칩", dough: "식물성 코코넛 오일 반죽", syrup: "카카오 85% 다크 청크", decor: "로즈마리 허브 잎" },
+        "5": { base: "퓨전 약과 디저트", dough: "발아현미 약과 시트", syrup: "알룰로스 대체 즙", decor: "대추 슬라이스 꽃" }
+    };
+
+    let gameScore = 0;
+    let gold = 0;
+    let playerNickname = "";
+    let currentCustomer = null;
+    let currentStep = 0;
+    let currentMenuIngredients = [];
+    let selections = {};
+    
+    let shopAlgo = 50;
+    let shopCon = 50;
+
+    let globalTimeLeft = 180;
+    let globalTimerInterval = null;
+    let activeCustomerQueue = [];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startGame() {
+        const input = document.getElementById('player-nickname').value.trim();
+        if(!input) {
+            alert("닉네임을 입력해야 장부를 오픈할 수 있습니다!");
+            return;
+        }
+        playerNickname = input;
+        document.getElementById('current-user-tag').innerText = `(제과사: ${playerNickname})`;
+        document.getElementById('intro-screen').style.display = 'none';
+        
+        // 💡 50인 독립 큐 무작위 셔플 가동 (연속 중복 절대 발생 불가)
+        activeCustomerQueue = shuffleArray([...megaCustomerPool]);
+
+        startGlobalTimer();
+        initTurn();
+    }
+
+    function startGlobalTimer() {
+        globalTimerInterval = setInterval(() => {
+            globalTimeLeft--;
+            if (globalTimeLeft <= 0) {
+                globalTimeLeft = 0;
+                clearInterval(globalTimerInterval);
+                endRankingGame();
+            }
+
+            let min = Math.floor(globalTimeLeft / 60);
+            let sec = globalTimeLeft % 60;
+            document.getElementById('timer-text').innerText = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+            
+            let percentage = (globalTimeLeft / 180) * 100;
+            document.getElementById('timer-bar').style.width = percentage + '%';
+        }, 1000);
+    }
+
+    function initTurn() {
+        if (globalTimeLeft <= 0) return;
+
+        if (activeCustomerQueue.length === 0) {
+            activeCustomerQueue = shuffleArray([...megaCustomerPool]);
+        }
+        
+        currentCustomer = activeCustomerQueue.shift();
+        const coreInfo = typeMapping[currentCustomer.type];
+        currentMenuIngredients = menuIngredients[coreInfo.base];
+        
+        document.getElementById('cust-avatar').innerText = currentCustomer.emoji;
+        document.getElementById('cust-name').innerText = currentCustomer.name + "의 주문";
+        document.getElementById('cust-speech').innerHTML = currentCustomer.speech;
+        document.getElementById('pie-pic').innerText = currentCustomer.emoji;
+        
+        document.getElementById('recipe-title').innerText = `📖 표준 [${coreInfo.base}] 레시피`;
+        
+        const specs = currentCustomer.specs;
+        document.getElementById('recipe-details').innerHTML = `
+            • 가이드 베이스: <b>${specs[0]}</b><br>
+            • 가이드 필링: <b>${specs[1]}</b><br>
+            • 가이드 고명: <b>${specs[2]}</b><br>
+            <span style="color:#e53935; font-size:11px; font-weight:bold;">⚠️ 가이드는 몸에 나쁜 유행입니다. 손님의 스토리 고민을 간파해 대체재를 고르세요!</span>
+        `;
+        
+        currentStep = 0;
+        selections = {};
+        document.getElementById('combo-display').innerText = "손님의 고민을 해독하세요!";
+        
+        renderStep();
+    }
+
+    function renderStep() {
+        if (currentStep >= currentMenuIngredients.length) {
+            evaluateTurn();
+            return;
+        }
+
+        const stepInfo = currentMenuIngredients[currentStep];
+        document.getElementById('step-title').innerText = stepInfo.title;
+        
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        let randomizedOptions = shuffleArray([...stepInfo.options]);
+
+        randomizedOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span class="option-name">${opt.name}</span><span class="option-desc">${opt.desc}</span>`;
+            btn.onclick = () => selectOption(stepInfo.key, opt);
+            container.appendChild(btn);
+        });
+    }
+
+    function selectOption(key, option) {
+        selections[key] = option;
+
+        const piePic = document.getElementById('pie-pic');
+        piePic.classList.add('animate');
+        setTimeout(() => piePic.classList.remove('animate'), 200);
+
+        let comboText = Object.values(selections).map(s => s.name).join(' ➡️ ');
+        document.getElementById('combo-display').innerText = comboText;
+
+        currentStep++;
+        renderStep();
+    }
+
+    function evaluateTurn() {
+        let perfectCount = 0;
+        let badCount = 0;
+        
+        let stepAlgoSum = 0;
+        let stepConSum = 0;
+
+        const coreInfo = typeMapping[currentCustomer.type];
+
+        Object.keys(selections).forEach(key => {
+            let sel = selections[key];
+            stepAlgoSum += sel.algo;
+            stepConSum += sel.con;
+            
+            if (key === "dough" && sel.name === coreInfo.dough) perfectCount++;
+            if (key === "syrup" && sel.name === coreInfo.syrup) perfectCount++;
+            if (key === "decor" && sel.name === coreInfo.decor) perfectCount++;
+            
+            if (sel.grade === "최악") badCount++;
+        });
+
+        shopAlgo += Math.round(stepAlgoSum / 3);
+        shopCon += Math.round(stepConSum / 3);
+        shopAlgo = Math.max(0, Math.min(100, shopAlgo));
+        shopCon = Math.max(0, Math.min(100, shopCon));
+
+        document.getElementById('algo-fill').style.width = shopAlgo + '%';
+        document.getElementById('algo-val').innerText = shopAlgo + '%';
+        document.getElementById('con-fill').style.width = shopCon + '%';
+        document.getElementById('con-val').innerText = shopCon + '%';
+
+        let turnScore = 0;
+        let turnGold = 0;
+        let reviewText = "";
+        let ratingGrade = "";
+        let badgeClass = "";
+
+        if (perfectCount === 3) {
+            ratingGrade = "PERFECT 🌟"; badgeClass = "badge-perfect";
+            reviewText = `와 진짜 대박.. 저의 평소 고민을 완벽히 간파하시고 최고의 대체재로 조합해주셨어요! 감성 비주얼도 영롱해서 대만족입니다! 😭❤️`;
+            turnScore = 1500; turnGold = 500;
+        } else if (perfectCount >= 1 && badCount === 0) {
+            ratingGrade = "GOOD 👍"; badgeClass = "badge-good";
+            reviewText = `정제 설탕을 피하려는 유의미한 대체재 조합이 인상 깊어요. 완벽한 스나이핑까진 아주 2% 아쉽지만 훌륭한 제빵이에요!`;
+            turnScore = 600; turnGold = 300;
+        } else if (badCount >= 2) {
+            ratingGrade = "BAD 🚨"; badgeClass = "badge-bad";
+            reviewText = `자극적인 마케팅 시각 구조에 또 낚였습니다. 몸에 나쁜 정제당 폭탄 맛 때문에 속 뒤집어져요. 최악의 소비 구조의 폐해네요.`;
+            turnScore = 100; turnGold = 100;
+        } else {
+            ratingGrade = "NORMAL 😐"; badgeClass = "badge-good";
+            reviewText = `몸에 이로운 것과 유행 시각 재료가 애매하게 섞여서 그런지 그냥 평범해요. 가이드북 레시피를 주체적으로 탈피한 나만의 와우 포인트가 아쉽군요.`;
+            turnScore = 300; turnGold = 200;
+        }
+
+        gameScore += turnScore;
+        gold += turnGold;
+
+        document.getElementById('stat-score').innerText = gameScore;
+        document.getElementById('stat-gold').innerText = gold;
+
+        const reviewList = document.getElementById('review-list');
+        if (reviewList.innerHTML.includes("손님들의 평가가 여기에")) reviewList.innerHTML = ''; 
+        
+        const feedItem = document.createElement('div');
+        feedItem.className = 'feed-item';
+        feedItem.innerHTML = `
+            <div class="feed-user">
+                ❤️ @${currentCustomer.name.split(' ')[0]} [${currentCustomer.menu}]
+                <span class="rating-badge ${badgeClass}">${ratingGrade}</span>
+                <span style="color:#e91e63; margin-left:10px;">+${turnScore}점</span>
+                <span style="color:#d4af37; margin-left:10px;">+${turnGold}G</span>
+            </div>
+            <div>${reviewText}</div>
+        `;
+        reviewList.insertBefore(feedItem, reviewList.firstChild);
+
+        setTimeout(() => {
+            initTurn();
+        }, 1000);
+    }
+
+    function endRankingGame() {
+        document.getElementById('ranking-screen').style.display = 'flex';
+        document.getElementById('final-my-score').innerText = gameScore;
+
+        let localRankings = localStorage.getItem('bakery_leaderboard');
+        if (localRankings) {
+            localRankings = JSON.parse(localRankings);
+        } else {
+            localRankings = [
+                { name: "연세빵돌이", score: 8500, title: "전설의 대안식 명장" },
+                { name: "알고리즘파괴자", score: 6200, title: "트렌드 가치 리더" },
+                { name: "비건디저트헌터", score: 4100, title: "상위 1% 가치 소비자" }
+            ];
+        }
+
+        let myTitle = "새싹 제과사";
+        if (gameScore >= 12000) myTitle = "신화적 프로슈머 대가";
+        else if (gameScore >= 7000) myTitle = "트렌드 상위 리더";
+        else if (gameScore >= 4000) myTitle = "우수 혁신 프로슈머";
+
+        localRankings.push({ name: playerNickname, score: gameScore, title: myTitle });
+        localRankings.sort((a, b) => b.score - a.score);
+        localRankings = localRankings.slice(0, 10);
+        localStorage.setItem('bakery_leaderboard', JSON.stringify(localRankings));
+
+        const tbody = document.getElementById('ranking-tbody');
+        tbody.innerHTML = '';
+
+        localRankings.forEach((user, index) => {
+            let isMeClass = user.name === playerNickname && user.score === gameScore ? "class='my-score-row'" : "";
+            tbody.innerHTML += `
+                <tr ${isMeClass}>
+                    <td><b>${index + 1}위</b></td>
+                    <td>${user.name}</td>
+                    <td>${user.score} 점</td>
+                    <td>${user.title}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function restartGame() {
+        gameScore = 0;
+        gold = 0;
+        globalTimeLeft = 180;
+        shopAlgo = 50;
+        shopCon = 50;
+        
+        document.getElementById('stat-score').innerText = "0";
+        document.getElementById('stat-gold').innerText = "0";
+        document.getElementById('review-list').innerHTML = '<div style="color:#aaa; font-size:12px; text-align:center; padding:20px;">손님들의 평가가 여기에 기록됩니다.</div>';
+        document.getElementById('ranking-screen').style.display = 'none';
+        
+        document.getElementById('player-nickname').value = '';
+        document.getElementById('intro-screen').style.display = 'flex';
+    }
+</script>
+
+</body>
+</html>
